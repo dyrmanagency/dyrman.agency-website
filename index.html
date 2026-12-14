@@ -172,7 +172,9 @@ a:hover,button:hover{opacity:.85}
 <p style="margin: 24px 0 0; font-size: 18px; line-height: 1.6; color: #5A5F66">Det er gratis og helt uforpligtende. Også selvom I aldrig har prøvet annoncer før.</p>
 </div>
 <div style="margin-top: 64px; display: flex; flex-wrap: wrap; gap: 32px">
-<form id="kontaktform" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 20px">
+<form id="kontaktform" name="kontakt" method="POST" action="/tak.html" data-netlify="true" netlify-honeypot="bot-field" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 20px">
+<input type="hidden" name="form-name" value="kontakt">
+<p style="display: none"><label>Udfyld ikke dette felt: <input name="bot-field"></label></p>
 <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5A5F66"><span style="color: #2450D8">SKRIV TIL OS.</span> VI SVARER INDEN FOR 24 TIMER</p>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #5A5F66">Navn<input type="text" name="navn" required autocomplete="name" style="height: 52px; border-radius: 12px; border: 1px solid #D5D8DD; background: #FFFFFF; color: #111111; padding: 0 16px"></label>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #5A5F66">Telefon<input type="tel" name="telefon" autocomplete="tel" style="height: 52px; border-radius: 12px; border: 1px solid #D5D8DD; background: #FFFFFF; color: #111111; padding: 0 16px"></label>
@@ -210,22 +212,23 @@ a:hover,button:hover{opacity:.85}
 
 </div>
 <script>
-// Kontaktformular. Når I har et Formspree-id, skriv det her, så sendes beskeder direkte til jeres mail.
-var FORMSPREE_ID = "";
+// Kontaktformular: sendes via Netlify Forms. Virker det ikke, åbnes en mail som reserve.
 var form = document.getElementById("kontaktform");
 form.addEventListener("submit", function (e) {
   e.preventDefault();
   var d = new FormData(form);
   var knap = form.querySelector("button[type=submit]");
-  if (FORMSPREE_ID) {
-    knap.disabled = true; knap.textContent = "Sender...";
-    fetch("https://formspree.io/f/" + FORMSPREE_ID, {method: "POST", body: d, headers: {Accept: "application/json"}})
-      .then(function (r) { if (!r.ok) throw 0; form.innerHTML = '<p style="font-size:20px;font-weight:600">Tak! Vi vender tilbage inden for 24 timer.</p>'; })
-      .catch(function () { knap.disabled = false; knap.textContent = "Send"; alert("Noget gik galt. Skriv til dyrman.agency@gmail.com"); });
-  } else {
-    var tekst = "Navn: " + (d.get("navn") || "") + "\nTelefon: " + (d.get("telefon") || "") + "\nE-mail: " + (d.get("email") || "") + "\nHvor er vi i dag: " + (d.get("fase") || "");
-    window.location.href = "mailto:dyrman.agency@gmail.com?subject=" + encodeURIComponent("Henvendelse fra hjemmesiden") + "&body=" + encodeURIComponent(tekst);
-  }
+  knap.disabled = true; knap.textContent = "Sender...";
+  fetch("/", {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(d).toString()})
+    .then(function (r) {
+      if (!r.ok) throw 0;
+      form.innerHTML = '<div style="padding: 32px; border-radius: 20px; background: #F5F6F8"><p style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Tak for din henvendelse!</p><p style="margin: 0; color: #5A5F66">Vi vender tilbage inden for 24 timer. Har det travlt, så ring til Ingmar på +45 93 93 66 81.</p></div>';
+    })
+    .catch(function () {
+      knap.disabled = false; knap.textContent = "Send";
+      var tekst = "Navn: " + (d.get("navn") || "") + "\nTelefon: " + (d.get("telefon") || "") + "\nE-mail: " + (d.get("email") || "") + "\nHvor er vi i dag: " + (d.get("fase") || "");
+      window.location.href = "mailto:dyrman.agency@gmail.com?subject=" + encodeURIComponent("Henvendelse fra hjemmesiden") + "&body=" + encodeURIComponent(tekst);
+    });
 });
 </script>
 </body>
