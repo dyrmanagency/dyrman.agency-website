@@ -222,7 +222,7 @@ form.addEventListener("submit", function (e) {
   fetch("/", {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(d).toString()})
     .then(function (r) {
       if (!r.ok) throw 0;
-      form.innerHTML = '<div style="padding: 32px; border-radius: 20px; background: #F5F6F8"><p style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Tak for din henvendelse!</p><p style="margin: 0; color: #5A5F66">Vi vender tilbage inden for 24 timer. Haster det, så ring til Ingmar på +45 93 93 66 81.</p></div>';
+      form.innerHTML = '<div style="padding: 32px; border-radius: 20px; background: #F5F6F8"><p style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Tak for din henvendelse!</p><p style="margin: 0; color: #5A5F66">Vi vender tilbage inden for 24 timer. Har I travlt, er I altid velkomne til at ringe til os på et af numrene her på siden.</p></div>';
     })
     .catch(function () {
       knap.disabled = false; knap.textContent = "Send";
