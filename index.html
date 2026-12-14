@@ -225,9 +225,12 @@ form.addEventListener("submit", function (e) {
   var knap = form.querySelector("button[type=submit]");
   knap.disabled = true; knap.textContent = "Sender...";
   if (d.get("bot-field")) return;
-  // Gemmes i Netlify (kan ses under Forms).
+  // 1) Gemmes i Netlify (kan ses under Forms). 2) Sendes som mail til os via Web3Forms.
   var netlify = medTidsgraense("/", {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(d).toString()}, 10000);
-  netlify
+  var mail = medTidsgraense("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify({access_key: "d61b590b-f4fd-4030-806d-300350c2040e", subject: "Ny henvendelse fra dyrman.agency", from_name: "dyrman.agency", replyto: d.get("email") || "", Navn: d.get("navn") || "", Telefon: d.get("telefon") || "", "E-mail": d.get("email") || "", "Hvor er de i dag": d.get("fase") || ""})
+  }, 12000);
+  Promise.any([netlify, mail])
     .then(function () {
       form.innerHTML = '<div style="padding: 32px; border-radius: 20px; background: #F5F6F8"><p style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Tak for din henvendelse!</p><p style="margin: 0; color: #5A5F66">Vi vender tilbage inden for 24 timer. Har I travlt, er I altid velkomne til at ringe til os på et af numrene her på siden.</p></div>';
     })
